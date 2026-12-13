@@ -1,23 +1,29 @@
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
+using ProductCatalog.Api.Common;
 using ProductCatalog.Api.Data;
 using ProductCatalog.Api.Services;
 using Scalar.AspNetCore;
+using Serilog;
+using System.Text.Json.Serialization;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Host.UseSerilog((context, services, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext());
+
 builder.Services
     .AddControllers(options =>
-        // Chaves de erro em camelCase ("displayName" em vez de "DisplayName").
         options.ModelMetadataDetailsProviders.Add(new SystemTextJsonValidationMetadataProvider()))
     .AddJsonOptions(options =>
-        // Rejeita propriedades desconhecidas/readOnly (id, creationDatetime, ...) com 400.
         options.JsonSerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow);
 
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton(TimeProvider.System);
 
@@ -36,7 +42,6 @@ builder.Services
         options.Audience = auth["Audience"];
         options.RequireHttpsMetadata = auth.GetValue<bool>("RequireHttpsMetadata");
         options.MapInboundClaims = false;
-        // Emissores extra aceites (usado no docker-compose, ver bónus 2).
         options.TokenValidationParameters.ValidIssuers = auth.GetSection("ValidIssuers").Get<string[]>();
     });
 
@@ -44,6 +49,7 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+app.UseSerilogRequestLogging(); // uma linha por pedido, com status e duração
 app.UseExceptionHandler(); // exceções não tratadas -> 500 ProblemDetails, sem stack trace
 app.UseStatusCodePages();  // 404/401/405 sem corpo -> ProblemDetails
 
@@ -66,5 +72,5 @@ app.MapControllers();
 
 app.Run();
 
-// Expõe Program aos testes de integração (no .NET 10 já é gerado, mas ser explícito não faz mal).
+// Expõe Program aos testes de integração
 public partial class Program { }

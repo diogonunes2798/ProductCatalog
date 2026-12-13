@@ -16,7 +16,7 @@ public interface IProductTypeService
     Task<Error?> DeleteAsync(int id, CancellationToken ct);
 }
 
-public sealed class ProductTypeService(AppDbContext db) : IProductTypeService
+public sealed class ProductTypeService(AppDbContext db, ILogger<ProductTypeService> logger) : IProductTypeService
 {
     private static readonly Expression<Func<ProductType, ProductTypeResponse>> Projection =
         pt => new ProductTypeResponse(pt.Id, pt.DisplayName, pt.CodeName, pt.CreationDatetime, pt.LastUpdateDatetime);
@@ -77,9 +77,11 @@ public sealed class ProductTypeService(AppDbContext db) : IProductTypeService
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException ex)
         {
-            // Corrida: alguém criou um produto entre a verificação e o DELETE; a FK bloqueou.
+            logger.LogWarning(ex,
+                "Delete of product type {ProductTypeId} was blocked by the foreign key (concurrent product creation).",
+                id);
             return HasProducts(id);
         }
         return null;

@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using ProductCatalog.Api.Common;
+using ProductCatalog.Api.Data;
 using ProductCatalog.Api.Domain;
 using ProductCatalog.Api.Services;
 
@@ -32,7 +34,7 @@ public sealed class ProductTypeServiceTests : IDisposable
         }
 
         await using var context = _database.CreateContext();
-        var service = new ProductTypeService(context);
+        var service = CreateService(context);
 
         var error = await service.DeleteAsync(productTypeId, CancellationToken.None);
 
@@ -45,7 +47,7 @@ public sealed class ProductTypeServiceTests : IDisposable
     public async Task DeleteAsync_WhenProductTypeDoesNotExist_ReturnsNotFound()
     {
         await using var context = _database.CreateContext();
-        var service = new ProductTypeService(context);
+        var service = CreateService(context);
 
         var error = await service.DeleteAsync(42, CancellationToken.None);
 
@@ -57,7 +59,7 @@ public sealed class ProductTypeServiceTests : IDisposable
     public async Task UpdateAsync_KeepsCreationDateAndRefreshesLastUpdate()
     {
         await using var context = _database.CreateContext();
-        var service = new ProductTypeService(context);
+        var service = CreateService(context);
         var created = await service.CreateAsync(
             new() { DisplayName = "Books", CodeName = "books" }, CancellationToken.None);
 
@@ -69,4 +71,7 @@ public sealed class ProductTypeServiceTests : IDisposable
         Assert.Equal(created.CreationDatetime, result.Value!.CreationDatetime);
         Assert.Equal(created.CreationDatetime.AddHours(1), result.Value.LastUpdateDatetime);
     }
+
+    private static ProductTypeService CreateService(AppDbContext context)
+        => new(context, NullLogger<ProductTypeService>.Instance);
 }
