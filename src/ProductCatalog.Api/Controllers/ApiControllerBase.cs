@@ -4,7 +4,6 @@ using ProductCatalog.Api.Common;
 namespace ProductCatalog.Api.Controllers;
 
 [ApiController]
-[Produces("application/json")]
 public abstract class ApiControllerBase : ControllerBase
 {
     protected ActionResult ProblemFrom(Error error)
