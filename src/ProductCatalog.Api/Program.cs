@@ -1,9 +1,11 @@
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using ProductCatalog.Api.Data;
 using ProductCatalog.Api.Services;
 using Scalar.AspNetCore;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +27,21 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IProductTypeService, ProductTypeService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        var auth = builder.Configuration.GetSection("Authentication");
+        options.Authority = auth["Authority"];
+        options.Audience = auth["Audience"];
+        options.RequireHttpsMetadata = auth.GetValue<bool>("RequireHttpsMetadata");
+        options.MapInboundClaims = false;
+        // Emissores extra aceites (usado no docker-compose, ver bónus 2).
+        options.TokenValidationParameters.ValidIssuers = auth.GetSection("ValidIssuers").Get<string[]>();
+    });
+
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
 app.UseExceptionHandler(); // exceções não tratadas -> 500 ProblemDetails, sem stack trace
@@ -43,6 +60,8 @@ if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();

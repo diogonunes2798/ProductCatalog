@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/keycloak/">
+    <File Path="keycloak/realm-product-catalog.json" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/ProductCatalog.Api/ProductCatalog.Api.csproj" />
   </Folder>
