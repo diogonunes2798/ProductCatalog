@@ -38,13 +38,19 @@ docker compose up --build
 
 \### Obter um token
 
+Bash (Linux, macOS, Git Bash):
+
 ```bash
-
-curl -X POST http://localhost:8080/realms/product-catalog/protocol/openid-connect/token \\
-
-&#x20; -d grant\_type=client\_credentials -d client\_id=product-catalog-client -d client\_secret=dev-secret-change-me
-
+curl -X POST http://localhost:8080/realms/product-catalog/protocol/openid-connect/token -d grant_type=client_credentials -d client_id=product-catalog-client -d client_secret=dev-secret-change-me
 ```
+
+PowerShell (Windows):
+
+```powershell
+curl.exe -X POST http://localhost:8080/realms/product-catalog/protocol/openid-connect/token -d "grant_type=client_credentials" -d "client_id=product-catalog-client" -d "client_secret=dev-secret-change-me"
+```
+
+Usar o `access_token` devolvido no cabeçalho `Authorization: Bearer <token>`. O token expira em 5 minutos.
 
 
 
