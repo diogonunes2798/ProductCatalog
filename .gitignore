@@ -63,6 +63,11 @@ project.lock.json
 project.fragment.lock.json
 artifacts/
 
+# SQLite (base de dados local da API)
+*.db
+*.db-shm
+*.db-wal
+
 # ASP.NET Scaffolding
 ScaffoldingReadMe.txt
 

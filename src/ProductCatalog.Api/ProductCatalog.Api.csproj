@@ -11,7 +11,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Contracts\Products\" />
+    <Folder Include="Contracts\ProductTypes\" />
     <Folder Include="Controllers\" />
+    <Folder Include="Common\" />
+    <Folder Include="Data\Configurations\" />
+    <Folder Include="Domain\" />
+    <Folder Include="Validation\" />
+    <Folder Include="Services\" />
   </ItemGroup>
 
 </Project>
