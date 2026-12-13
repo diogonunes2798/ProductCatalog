@@ -9,3 +9,23 @@ services:
       - "8080:8080"
     volumes:
       - ./keycloak:/opt/keycloak/data/import:ro
+
+  api:
+    build:
+      context: .
+      dockerfile: src/ProductCatalog.Api/Dockerfile
+    ports:
+      - "5000:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development   # para expor /scalar na demo
+      ConnectionStrings__Default: Data Source=/app/data/productcatalog.db
+      Database__ApplyMigrationsOnStartup: "true"
+      Authentication__Authority: http://keycloak:8080/realms/product-catalog
+      Authentication__ValidIssuers__0: http://localhost:8080/realms/product-catalog
+    volumes:
+      - api-data:/app/data
+    depends_on:
+      - keycloak
+
+volumes:
+  api-data:
